@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ElitePay - Soluções Digitais Privadas</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+  <style>
+    /* failsafe caso o CSS externo não defina */
+    body{margin:0;font-family:Poppins,system-ui,Arial}
+    .topbar{display:flex;align-items:center;border-bottom:1px solid #333}
+    .topbar .wrap{display:flex;align-items:center;gap:12px;width:100%;padding:10px 16px}
+    .brand{font-weight:600}
+    .badge{font-size:.8rem;opacity:.7;margin-left:6px}
+    header{padding:24px 16px}
+    .grid{display:grid;gap:12px}
+    .cards{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));padding:0 16px 16px}
+    .card{border:1px solid #333;border-radius:12px;padding:12px}
+    .auth{display:block;padding:16px}
+    .auth-card{max-width:520px;margin:auto;border:1px solid #333;border-radius:16px;padding:16px}
+    .input-group{display:flex;align-items:center;border:1px solid #444;border-radius:10px;padding:8px}
+    .input-group .input{flex:1;border:0;outline:0;background:transparent}
+    .eye{border:0;background:transparent;cursor:pointer}
+    .btn{border:1px solid #444;border-radius:10px;padding:8px 12px;cursor:pointer}
+    .btn-ghost{background:transparent}
+    .section{padding:16px}
+    .section h2{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}
+    .section.collapsed .section-content{display:none}
+    .servico{display:flex;justify-content:space-between;align-items:center;border:1px solid #333;border-radius:12px;padding:10px}
+    .fav-ribbon{margin:0 16px 16px}
+    .fav-wrap{display:flex;flex-wrap:wrap;gap:8px}
+    .fav-chip{display:flex;align-items:center;gap:6px;border:1px solid #444;border-radius:999px;padding:4px 8px}
+    .toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);border:1px solid #444;border-radius:10px;padding:8px 12px;display:none}
+    .toast.show{display:block}
+    .modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.5)}
+    .modal .box{background:#111;border:1px solid #333;border-radius:16px;min-width:300px;max-width:92vw;padding:12px}
+    .light{background:#f7f7f7;color:#111}
+    .light .card,.light .servico,.light .auth-card{border-color:#ddd}
+    .icon-btn{border:0;background:transparent;cursor:pointer}
+  </style>
+</head>
+<body>
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="wrap">
+      <div class="brand">ElitePay <span class="badge">Members</span></div>
+      <div class="search">
+        <span class="icon">🔎</span>
+        <input id="search" placeholder="Buscar serviços..." />
+      </div>
+      <div class="actions">
+        <button id="themeToggle" class="icon-btn" title="Tema">🌓</button>
+        <button class="icon-btn" id="notifyBtn" title="Notificações">🔔</button>
+      </div>
+      <div class="user">
+        <div class="avatar"></div>
+        <div class="name" id="userLabel">Convidado</div>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <h1>ElitePay - Soluções Digitais Privadas</h1>
+    <p>Área exclusiva para membros com acesso a soluções digitais sigilosas.</p>
+  </header>
+
+  <!-- LOGIN -->
+  <main id="login-area" class="auth">
+    <div class="auth-card">
+      <div class="auth-head">
+        <div class="auth-logo">EP</div>
+        <div>
+          <h3>Bem-vindo</h3>
+          <p>Acesse sua conta para continuar</p>
+        </div>
+      </div>
+
+      <p id="msg" class="auth-msg"></p>
+
+      <div class="auth-grid grid" style="grid-template-columns:1fr">
+        <div class="input-group">
+          <span class="icon">📧</span>
+          <input id="email" class="input" placeholder="E-mail" />
+        </div>
+
+        <div class="input-group">
+          <span class="icon">🔒</span>
+          <input id="password" class="input" type="password" placeholder="Senha" />
+          <button type="button" class="eye" id="togglePass" aria-label="Mostrar/ocultar senha">👁️</button>
+        </div>
+
+        <div class="input-group" id="codeWrap" style="display:none">
+          <span class="icon">✅</span>
+          <input id="code" class="input" placeholder="Código de verificação (criar conta para receber!)" />
+        </div>
+      </div>
+
+      <div class="auth-actions" style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn" id="do-login">Entrar</button>
+        <button class="btn btn-ghost" id="do-register">Criar conta</button>
+      </div>
+
+      <div class="auth-foot" style="margin-top:8px">
+        <a href="#" tabindex="-1">Esqueceu a senha?</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- CONTEÚDO LOGADO -->
+  <div id="content-area" style="display:none">
+    <div class="grid cards">
+      <div class="card">
+        <h3>Saldo</h3>
+        <div class="kpi">R$ 0,00 <small>disponível</small></div>
+<button class="btn btn-primary" data-open="saldo">Adicionar saldo</button>
+
+      </div>
+
+      <div class="card">
+        <h3>Último acesso</h3>
+        <div class="kpi" id="lastAccess">— <small>registro</small></div>
+      </div>
+
+      <div class="card">
+        <h3>Status</h3>
+        <div class="kpi">Ativo <small>nível básico</small></div>
+      </div>
+
+      <div class="card">
+        <h3>Favoritos</h3>
+        <div class="kpi" id="favCount">0 <small>atalhos</small></div>
+      </div>
+    </div>
+
+    <!-- Favorites ribbon -->
+    <div class="card fav-ribbon" id="favRibbon">
+      <h3 style="margin-bottom:8px">Seus atalhos</h3>
+      <div class="fav-wrap" id="favWrap"></div>
+    </div>
+
+    <!-- PRINCIPAL: Coisas Free -->
+    <section class="section" data-section="free">
+      <h2>
+        <span>Coisas Free</span>
+        <button class="toggle" data-toggle>Recolher</button>
+      </h2>
+      <div class="grid section-content">
+        <div class="servico" data-name="Métodos Free">
+          <div class="serv-left">
+            <span class="tag">grátis</span>
+            <strong>Métodos Free</strong>
+          </div>
+          <div class="serv-actions">
+            <button class="star" data-star title="Favoritar">⭐</button>
+            <a class="btn" href="/metodos-free.html">Acessar</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Verificações & Consultas -->
+    <section class="section" data-section="verificacoes">
+      <h2>
+        <span>Verificações & Consultas</span>
+        <button class="toggle" data-toggle>Recolher</button>
+      </h2>
+      <div class="grid section-content">
+        <div class="servico" data-name="Consulta CPF/CNPJ">
+          <div class="serv-left">
+            <span class="tag">consulta</span>
+            <strong>Consulta CPF/CNPJ</strong>
+          </div>
+          <div class="serv-actions">
+            <button class="star" data-star title="Favoritar">⭐</button>
+            <a class="btn" href="consulta.html">Acessar</a>
+          </div>
+        </div>
+
+        <div class="servico" data-name="Validação Bancária">
+          <div class="serv-left">
+            <span class="tag">bancário</span>
+            <strong>Validação Bancária</strong>
+          </div>
+          <div class="serv-actions">
+            <button class="star" data-star title="Favoritar">⭐</button>
+            <button class="btn" data-open="banco">Acessar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pagamentos & Saldos -->
+    <section class="section" data-section="pagamentos">
+      <h2>
+        <span>Pagamentos & Saldos</span>
+        <button class="toggle" data-toggle>Recolher</button>
+      </h2>
+      <div class="grid section-content">
+        <div class="servico" data-name="Pagar boleto com benefício">
+          <div class="serv-left">
+            <span class="tag">pagamento</span>
+            <strong>Pagar boleto com benefício</strong>
+          </div>
+          <div class="serv-actions">
+            <button class="star" data-star>⭐</button>
+            <button class="btn" data-open="boleto">Acessar</button>
+          </div>
+        </div>
+        <div class="servico" data-name="Cartões Virtuais">
+          <div class="serv-left">
+            <span class="tag">cartões</span>
+            <strong>Cartões Virtuais</strong>
+          </div>
+          <div class="serv-actions">
+            <button class="star" data-star>⭐</button>
+            <button class="btn" data-open="cartao">Acessar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SMS & Confirmações -->
+    <section class="section" data-section="sms">
+      <h2>
+        <span>SMS & Confirmações</span>
+        <button class="toggle" data-toggle>Recolher</button>
+      </h2>
+      <div class="grid section-content">
+        <div class="servico" data-name="Receber SMS Online">
+          <div class="serv-left">
+            <span class="tag">sms</span>
+            <strong>Receber SMS Online</strong>
+          </div>
+          <div class="serv-actions">
+            <button class="star" data-star>⭐</button>
+            <button class="btn" data-open="sms">Acessar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Serviços Especiais -->
+    <section class="section" data-section="especiais">
+      <h2>
+        <span>Serviços Especiais</span>
+        <button class="toggle" data-toggle>Recolher</button>
+      </h2>
+      <div class="grid section-content">
+        <div class="servico" data-name="Contas Premium Streaming">
+          <div class="serv-left">
+            <span class="tag">premium</span>
+            <strong>Contas Premium Streaming</strong>
+          </div>
+          <div class="serv-actions">
+            <button class="star" data-star>⭐</button>
+            <button class="btn" data-open="streaming">Acessar</button>
+          </div>
+        </div>
+        <div class="servico" data-name="Documentos Personalizados">
+          <div class="serv-left">
+            <span class="tag">docs</span>
+            <strong>Documentos Personalizados</strong>
+          </div>
+          <div class="serv-actions">
+            <button class="star" data-star>⭐</button>
+            <button class="btn" data-open="docs">Acessar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer style="padding:16px">© 2025 ElitePay. Todos os direitos reservados. | <a href="#">Contato Seguro</a></footer>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Modal -->
+  <div id="modal" class="modal">
+    <div class="box">
+      <header style="display:flex;justify-content:space-between;align-items:center">
+        <h3 id="modalTitle">Abrindo…</h3>
+        <button class="close" id="closeModal">✖</button>
+      </header>
+      <div id="modalBody" style="color:var(--muted)">Este recurso será integrado em breve.</div>
+    </div>
+  </div>
+
+  <script>
+  /* ===== THEME ===== */
+  const themeToggle = document.getElementById('themeToggle');
+  (function initTheme(){
+    const t = localStorage.getItem('theme');
+    if(t === 'light') document.body.classList.add('light');
+  })();
+  themeToggle?.addEventListener('click', ()=>{
+    document.body.classList.toggle('light');
+    localStorage.setItem('theme', document.body.classList.contains('light') ? 'light' : 'dark');
+  });
+
+  /* ===== SEARCH ===== */
+  const search = document.getElementById('search');
+  search?.addEventListener('input', (e)=>{
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.servico').forEach(el=>{
+      const name = el.dataset.name.toLowerCase();
+      el.style.display = name.includes(q) ? 'flex' : 'none';
+    });
+  });
+
+  /* ===== FAVORITES ===== */
+  const favRibbon = document.getElementById('favRibbon');
+  const favWrap = document.getElementById('favWrap');
+  function getFavs(){ return JSON.parse(localStorage.getItem('favs')||'[]'); }
+  function setFavs(v){ localStorage.setItem('favs', JSON.stringify(v)); }
+  function syncFavUI(){
+    const favs = getFavs();
+    let count = 0;
+    document.querySelectorAll('.servico').forEach(card=>{
+      const key = card.dataset.name;
+      const star = card.querySelector('[data-star]');
+      const active = favs.includes(key);
+      star.classList.toggle('active', active);
+      if(active) count++;
+    });
+    document.getElementById('favCount').textContent = count + ' ';
+    favRibbon.classList.toggle('active', favs.length>0);
+    favWrap.innerHTML = '';
+    favs.forEach(name=>{
+      const chip = document.createElement('div');
+      chip.className='fav-chip';
+      chip.innerHTML = `<span>⭐</span><span>${name}</span><button class="go btn" style="padding:.25rem .6rem">Abrir</button>`;
+      chip.querySelector('.go').onclick = ()=>{
+        const el = [...document.querySelectorAll('.servico')].find(x=>x.dataset.name===name);
+        // Tenta botão data-open, senão tenta link <a href>
+        const btnOpen = el?.querySelector('[data-open]');
+        const link = el?.querySelector('a.btn[href]');
+        if (btnOpen) btnOpen.click();
+        else if (link) window.location.href = link.href;
+      };
+      favWrap.appendChild(chip);
+    });
+  }
+  document.querySelectorAll('[data-star]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const name = btn.closest('.servico').dataset.name;
+      const favs = new Set(getFavs());
+      favs.has(name) ? favs.delete(name) : favs.add(name);
+      setFavs([...favs]);
+      syncFavUI();
+      toast(favs.has(name) ? 'Adicionado aos favoritos' : 'Removido dos favoritos');
+    });
+  });
+  syncFavUI();
+
+  /* ===== ACCORDION ===== */
+  document.querySelectorAll('[data-toggle]').forEach(t=>{
+    t.addEventListener('click', ()=>{
+      const section = t.closest('.section');
+      section.classList.toggle('collapsed');
+      t.textContent = section.classList.contains('collapsed') ? 'Expandir' : 'Recolher';
+    })
+  });
+
+  /* ===== MODAL ===== */
+  const modal = document.getElementById('modal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalBody = document.getElementById('modalBody');
+  document.getElementById('closeModal').onclick = ()=> modal.style.display='none';
+  document.querySelectorAll('[data-open]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const what = btn.dataset.open;
+      modalTitle.textContent = 'Abrindo: ' + (btn.closest('.servico').dataset.name);
+      modalBody.textContent = 'Endpoint "'+ what + '" pendente de integração.';
+      modal.style.display='grid';
+    })
+  });
+  
+
+  /* ===== TOAST ===== */
+  const toastEl = document.getElementById('toast');
+  function toast(text){ toastEl.textContent=text; toastEl.classList.add('show'); setTimeout(()=>toastEl.classList.remove('show'), 2200); }
+
+  /* ===== LOGIN FLOW ===== */
+  const emailInput = document.getElementById('email');
+  const passInput = document.getElementById('password');
+  const codeWrap = document.getElementById('codeWrap');
+  const codeInput = document.getElementById('code');
+  const msg = document.getElementById('msg');
+  const contentArea = document.getElementById('content-area');
+  const loginArea = document.getElementById('login-area');
+
+  // Toggle de senha
+  document.getElementById('togglePass')?.addEventListener('click', ()=>{
+    const isPwd = passInput.type === 'password';
+    passInput.type = isPwd ? 'text' : 'password';
+  });
+
+  async function doRegister() {
+    msg.textContent = 'Registrando...';
+    try {
+      const res = await fetch('/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: emailInput.value, password: passInput.value })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        msg.textContent = 'Código enviado! Verifique seu e-mail.';
+        emailInput.style.display = passInput.style.display = 'none';
+        codeWrap.style.display = 'block';
+        document.getElementById('do-register').style.display='none';
+        const loginBtn = document.getElementById('do-login');
+        loginBtn.textContent='Verificar conta';
+        loginBtn.onclick = doVerify;
+      } else {
+        msg.textContent = data.error || 'Erro no registro.';
+      }
+    } catch(e){
+      msg.textContent = 'Falha de rede no registro.';
+    }
+  }
+
+  async function doVerify() {
+    msg.textContent = 'Verificando...';
+    try {
+      const res = await fetch('/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: codeInput.value })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        msg.textContent = 'Conta verificada! Agora faça login.';
+        emailInput.style.display = passInput.style.display = 'block';
+        codeWrap.style.display = 'none';
+        const loginBtn = document.getElementById('do-login');
+        loginBtn.textContent='Entrar';
+        loginBtn.onclick = doLogin;
+        document.getElementById('do-register').style.display='';
+      } else {
+        msg.textContent = data.error || 'Código inválido.';
+      }
+    } catch(e){
+      msg.textContent = 'Falha de rede na verificação.';
+    }
+  }
+
+  async function doLogin() {
+    msg.textContent = 'Entrando...';
+    try {
+      const res = await fetch('/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: emailInput.value, password: passInput.value })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        msg.textContent = 'Acesso permitido!';
+        document.getElementById('userLabel').textContent = data.email || 'Membro';
+        loginArea.style.display = 'none';
+        contentArea.style.display = 'block';
+        localStorage.setItem('lastAccess', new Date().toLocaleString());
+        document.getElementById('lastAccess').textContent = localStorage.getItem('lastAccess');
+      } else {
+        msg.textContent = data.error || 'Login inválido.';
+      }
+    } catch(e){
+      msg.textContent = 'Falha de rede no login.';
+    }
+  }
+
+  document.getElementById('do-register')?.addEventListener('click', doRegister);
+  document.getElementById('do-login')?.addEventListener('click', doLogin);
+
+  /* Prefill last access */
+  document.getElementById('lastAccess').textContent = localStorage.getItem('lastAccess') || '—';
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>

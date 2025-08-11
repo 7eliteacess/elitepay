@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Métodos Free - ElitePay</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+  <style>
+    .courses { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .course { background: var(--card, #111); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 16px; }
+    .course h3 { margin: 0 0 8px; }
+    .course p { opacity:.8; margin: 0 0 12px; font-size: .95rem; }
+    .back { display:inline-flex; align-items:center; gap:8px; margin-bottom:16px; }
+    header .sub { opacity:.8; margin-top:4px; font-size:.95rem; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="wrap">
+      <div class="brand">ElitePay <span class="badge">Members</span></div>
+      <div></div>
+      <div class="user"><div class="avatar"></div><div class="name">Membro</div></div>
+    </div>
+  </div>
+
+  <main class="container">
+    <a class="back btn btn-ghost" href="/"><span>←</span> Voltar</a>
+    <header>
+      <h1>Métodos Free</h1>
+      <div class="sub">Selecione um curso gratuito para acessar o material.</div>
+    </header>
+
+    <section class="courses">
+      <div class="course">
+        <h3>Método 1 — Chip Virtual com 30GB De Net</h3>
+        <p>Nesse método ensino como pegar internet de graça!</p>
+        <a class="btn" href="https://www.mediafire.com/file/fwoqvi3p0yn3j2p/métodobypg.pdf/file" target="_blank" rel="noopener">Acessar</a>
+      </div>
+      <div class="course">
+        <h3>Curso 2 — Copy Express</h3>
+        <p>Modelos de copy e headlines testadas para anúncios.</p>
+        <a class="btn" href="https://example.com/curso2.zip" target="_blank" rel="noopener">Acessar</a>
+      </div>
+      <div class="course">
+        <h3>Curso 3 — Landing Rápida</h3>
+        <p>Templates de páginas e checklist de publicação.</p>
+        <a class="btn" href="https://example.com/curso3.zip" target="_blank" rel="noopener">Acessar</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // opcional: se precisar validar sessão, redirecionar se não logado
+    // fetch('/api/me').then(r=>r.json()).then(me=>{ if(!me.auth) location.href='/' });
+  </script>
+</body>
+</html>
